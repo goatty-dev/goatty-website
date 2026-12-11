@@ -30,6 +30,7 @@
     "@astrojs/check": "^0.9.12",
     "@biomejs/biome": "^2.6.8",
     "iconoir": "^7.12.2",
+    "subset-font": "2.9.0",
     "typescript": "^6.0.3",
     "wrangler": "^4.164.0"
   }

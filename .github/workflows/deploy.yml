@@ -1,25 +1,83 @@
 name: Deploy to Cloudflare Workers
 
+# Releases deploy on their tag. Every day the released site is also rebuilt
+# from the latest tag when goatty-registry published a new index (its
+# `sequence` differs from the one in the deployed /plugins.json), so a plugin
+# merged there reaches the gallery within a day without a PR here. The
+# registry can trigger the same check right away with a `registry-published`
+# repository_dispatch.
+
 on:
   push:
     tags:
       - "v*"
+  schedule:
+    - cron: "23 5 * * *"
+  repository_dispatch:
+    types: [registry-published]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: deploy-${{ github.ref }}
+  group: deploy
   cancel-in-progress: false
 
+env:
+  REGISTRY_INDEX: https://raw.githubusercontent.com/goatty-dev/goatty-registry/main/index.json
+  SITE_URL: ${{ vars.SITE_URL || 'https://goatty.leon-goett.workers.dev' }}
+
 jobs:
+  decide:
+    name: Decide what to deploy
+    runs-on: ubuntu-latest
+    outputs:
+      deploy: ${{ steps.decide.outputs.deploy }}
+      ref: ${{ steps.decide.outputs.ref }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = push ] || [ "$EVENT" = workflow_dispatch ]; then
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "ref=$GITHUB_REF" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          tag=$(git tag --list 'v*' --sort=-v:refname | head -n 1)
+          if [ -z "$tag" ]; then
+            echo "::notice::No release tag yet: nothing to rebuild."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          registry=$(curl -fsSL --retry 3 --max-time 30 "$REGISTRY_INDEX" | jq -r .sequence)
+          deployed=$(curl -fsSL --retry 3 --max-time 30 "$SITE_URL/plugins.json" 2>/dev/null | jq -r '.registry_sequence // empty' 2>/dev/null) || deployed=""
+          if [ "$registry" = "$deployed" ]; then
+            echo "::notice::The site already shows registry index $registry: nothing to do."
+            echo "deploy=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::Registry index ${deployed:-unknown} -> $registry: rebuilding $tag."
+            echo "deploy=true" >> "$GITHUB_OUTPUT"
+            echo "ref=refs/tags/$tag" >> "$GITHUB_OUTPUT"
+          fi
+
   check:
     name: Check & Build
+    needs: decide
+    if: needs.decide.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.decide.outputs.ref }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2
@@ -43,12 +101,15 @@ jobs:
 
   deploy:
     name: Deploy Worker
-    needs: check
+    needs: [decide, check]
+    if: needs.decide.outputs.deploy == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
         uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.decide.outputs.ref }}
 
       - name: Setup Bun
         uses: oven-sh/setup-bun@v2

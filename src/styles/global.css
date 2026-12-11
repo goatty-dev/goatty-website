@@ -1,6 +1,7 @@
 /*
- * JetBrains Mono Nerd Font, subset to ASCII plus the prompt icons, so the
- * terminal demo can draw Starship's glyphs the way a real setup would.
+ * JetBrains Mono Nerd Font, subset at build time (src/lib/fonts.ts) to ASCII,
+ * the prompt icons and the glyphs plugin showcases use, so the terminal
+ * samples draw Starship's and eza's icons the way a real setup would.
  * Licensed under the SIL OFL 1.1 (public/fonts/JetBrainsMono-OFL.txt).
  */
 @font-face {
@@ -38,6 +39,18 @@
   --term-purple: #b99cff;
   --term-yellow: #f2c66d;
   --term-ghost: #555560;
+  /* The rest of the 16 ANSI colors, for plugin showcase output */
+  --term-black: #3a3a44;
+  --term-blue: #7aa2f7;
+  --term-white: var(--ink-secondary);
+  --term-bright-black: #6b6b76;
+  --term-bright-red: #ff8f85;
+  --term-bright-green: #86e2aa;
+  --term-bright-yellow: #f7d793;
+  --term-bright-blue: #9dbbff;
+  --term-bright-magenta: #cfb9ff;
+  --term-bright-cyan: #94d9ec;
+  --term-bright-white: var(--ink-primary);
 
   --radius-pill: 999px;
   --radius-surface: 14px;
@@ -177,6 +190,69 @@ ol {
   gap: 7px;
   padding-inline: 14px 16px;
   font-size: 0.875rem;
+}
+
+/* Plugin showcase output (src/lib/markup.ts): ANSI color names to tokens */
+.ansi-black {
+  color: var(--term-black);
+}
+.ansi-red {
+  color: var(--term-red);
+}
+.ansi-green {
+  color: var(--term-green);
+}
+.ansi-yellow {
+  color: var(--term-yellow);
+}
+.ansi-blue {
+  color: var(--term-blue);
+}
+.ansi-magenta {
+  color: var(--term-purple);
+}
+.ansi-cyan {
+  color: var(--term-cyan);
+}
+.ansi-white {
+  color: var(--term-white);
+}
+.ansi-bright-black {
+  color: var(--term-bright-black);
+}
+.ansi-bright-red {
+  color: var(--term-bright-red);
+}
+.ansi-bright-green {
+  color: var(--term-bright-green);
+}
+.ansi-bright-yellow {
+  color: var(--term-bright-yellow);
+}
+.ansi-bright-blue {
+  color: var(--term-bright-blue);
+}
+.ansi-bright-magenta {
+  color: var(--term-bright-magenta);
+}
+.ansi-bright-cyan {
+  color: var(--term-bright-cyan);
+}
+.ansi-bright-white {
+  color: var(--term-bright-white);
+}
+.ansi-b {
+  font-weight: 700;
+}
+.ansi-dim {
+  opacity: 0.6;
+}
+.ansi-i {
+  font-style: italic;
+}
+.ansi-u {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 /* Terminal ink, shared by the hero demo and the feature samples */

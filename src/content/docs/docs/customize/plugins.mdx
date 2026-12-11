@@ -82,3 +82,9 @@ goattyd plugin disable eza           # keep installed, exclude from shell
 ## Write your own
 
 Plugins are plain TOML manifests. Start from the [plugin template](https://github.com/goatty-dev/goatty-plugin-template) (includes a Claude Code skill), test locally with `goattyd plugin install --path ./my-plugin`, and submit to [goatty-registry](https://github.com/goatty-dev/goatty-registry). Full reference: [plugins technical docs](https://github.com/goatty-dev/goatty/blob/main/docs/plugins.md).
+
+### Showcase
+
+Each plugin in the registry can have a `showcase.toml` next to its versions: the [gallery](/plugins) section it belongs in and up to four examples of using it, each what you type or press, what it does, and the output the tool really prints. goatty's **Settings → Plugins → Browse** groups plugins by that section, and the install review and the plugin's page show the examples in your own theme and terminal font. A showcase only describes a plugin; it never changes what gets installed.
+
+Capture an example from the real tool with `goatty-plugin showcase capture -- <command>`, check it with `goatty-plugin showcase check`, and see it the way the galleries will with `goatty-plugin showcase preview`. The registry's [CONTRIBUTING.md](https://github.com/goatty-dev/goatty-registry/blob/main/CONTRIBUTING.md#3-showcase) has the format and the rules.

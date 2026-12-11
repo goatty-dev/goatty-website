@@ -30,6 +30,7 @@ const searchText = (p: Plugin) =>
     ...p.keywords,
     ...p.aliases.map((a) => a.name),
     ...p.bins,
+    ...p.examples.map((e) => e.type ?? e.keys ?? ""),
   ]
     .join(" ")
     .toLowerCase();
