@@ -82,7 +82,10 @@ for file in \
   docs/index.html \
   docs/getting-started/index.html \
   plugins/index.html \
-  plugins/eza/index.html; do
+  plugins/eza/index.html \
+  plugins.json \
+  fonts/JetBrainsMonoNerdFont-Regular.subset.woff2 \
+  fonts/JetBrainsMonoNerdFont-Bold.subset.woff2; do
   [[ -f "$DIST/$file" ]] || fail "missing dist/$file"
   echo "ok: dist/$file"
 done
@@ -90,6 +93,16 @@ done
 grep -q "<html" "$DIST/index.html" || fail "dist/index.html is not an HTML document"
 grep -q "Sitemap:" "$DIST/robots.txt" || fail "dist/robots.txt has no Sitemap directive"
 grep -q "sitemap-0.xml" "$DIST/sitemap-index.xml" || fail "dist/sitemap-index.xml has no page sitemap"
+
+# A plugin with a showcase renders its output, colors as classes (not raw HTML).
+showcased="$(jq -r '[.plugins[] | select(.examples > 0) | .id][0] // empty' "$DIST/plugins.json")"
+if [[ -n "$showcased" ]]; then
+  grep -q 'class="pt-out-line"' "$DIST/plugins/$showcased/index.html" ||
+    fail "dist/plugins/$showcased/index.html has no rendered showcase output"
+  echo "ok: dist/plugins/$showcased/index.html shows its showcase"
+else
+  echo "::warning::No plugin in the registry has a showcase yet; skipped the showcase check"
+fi
 
 echo "==> Serving dist/ with wrangler on port $PORT"
 CI=true WRANGLER_SEND_METRICS=false \
@@ -133,5 +146,6 @@ expect_body /llms.txt "# goatty"
 expect_body /does-not-exist "noindex"
 expect_body /plugins "goatty://plugins/eza"
 expect_body /plugins/eza "goattyd plugin install eza"
+expect_body /plugins.json "registry_sequence"
 
 echo "==> Smoke test passed"
